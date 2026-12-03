@@ -1,0 +1,24 @@
+[workspace]
+members = ["crates/*"]
+default-members = ["crates/cli"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+http = "1"
+scanner-checks = { path = "crates/checks" }
+scanner-core = { path = "crates/core" }
+scanner-crawler = { path = "crates/crawler" }
+scanner-report = { path = "crates/report" }
+scanner-web = { path = "crates/web" }
+serde = { version = "1", features = ["derive", "rc"] }
+tokio = "1"
+tokio-stream = "0.1"
+url = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"

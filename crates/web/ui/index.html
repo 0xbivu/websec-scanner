@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web security scan</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Web security scan</h1>
+    <p>Inspect a live page for security settings, form risks, and same-origin endpoints.</p>
+    <form id="scan-form">
+      <label for="target">Target URL</label>
+      <input id="target" name="target" type="url" placeholder="https://example.test" required>
+      <label for="target-port">Target port (optional)</label>
+      <input id="target-port" name="targetPort" type="number" min="1" max="65535" step="1" placeholder="Use the port in the URL or the scheme default">
+      <label for="scan-mode">Audit mode</label>
+      <select id="scan-mode" name="mode">
+        <option value="live">Live page</option>
+        <option value="capture">Offline HAR capture</option>
+        <option value="openapi">Offline OpenAPI contract</option>
+      </select>
+      <div id="capture-input" hidden>
+        <label for="capture">Saved HAR file (up to 2 MiB)</label>
+        <input id="capture" name="capture" type="file" accept=".har,.json">
+      </div>
+      <div id="openapi-input" hidden>
+        <label for="openapi">OpenAPI or Swagger JSON (up to 2 MiB)</label>
+        <input id="openapi" name="openapi" type="file" accept=".json,application/json">
+      </div>
+      <label class="authorization">
+        <input id="authorized" name="authorized" type="checkbox" required>
+        I own this target or have written permission to test it.
+      </label>
+      <details>
+        <summary>Scan options</summary>
+        <div class="options">
+          <label class="authorization">
+            <input id="allow-internal" name="allowInternal" type="checkbox">
+            Allow private and localhost targets in this audit
+          </label>
+          <label for="endpoint-source">Saved HTML, JavaScript, or path list (optional)</label>
+          <input id="endpoint-source" name="endpointSource" type="file" accept=".html,.htm,.js,.mjs,.txt">
+          <small>Add up to 256 KiB to extract paths or review simple DOM patterns.</small>
+        </div>
+      </details>
+      <div class="actions">
+        <button id="start" type="submit">Start scan</button>
+        <button id="stop" type="button" disabled>Stop scan</button>
+        <a id="jump-report" href="#report" hidden>View report</a>
+      </div>
+    </form>
+
+    <section aria-labelledby="log-title">
+      <h2 id="log-title">Live log</h2>
+      <p id="status" role="status">Ready</p>
+      <p id="counters" hidden></p>
+      <div id="log" role="log" aria-labelledby="log-title" tabindex="0"></div>
+    </section>
+
+    <section id="report" aria-labelledby="report-title" hidden>
+      <h2 id="report-title" tabindex="-1">Scan report</h2>
+      <p id="report-summary"></p>
+      <nav aria-label="Report downloads" id="downloads">
+        <a data-format="json" download>JSON</a>
+        <a data-format="html" download>HTML</a>
+        <a data-format="md" download>Markdown</a>
+        <a data-format="sarif" download>SARIF</a>
+      </nav>
+      <h3>Evidence validation</h3>
+      <p id="validation-summary"></p>
+      <ul id="validation-reasons"></ul>
+      <dl id="timings"></dl>
+      <h3>Technology stack</h3>
+      <p id="technology-summary"></p>
+      <div class="table-wrap" id="technology-table" hidden>
+        <table aria-label="Technology stack"><thead><tr><th>Technology</th><th>Role</th><th>Why it matched</th><th>Seen on</th></tr></thead>
+          <tbody id="technology-rows"></tbody></table>
+      </div>
+      <h3>API formats and authentication</h3>
+      <p id="protocol-summary"></p>
+      <div class="table-wrap">
+        <table aria-label="API formats and authentication"><thead><tr><th>Evidence</th><th>Result</th><th>Details</th></tr></thead>
+          <tbody id="protocol-rows"></tbody></table>
+      </div>
+      <section id="observations" aria-labelledby="observation-title" hidden>
+        <h3 id="observation-title">Observed controls</h3>
+        <div class="table-wrap">
+          <table aria-label="Observed technology and controls"><thead><tr><th>Signal</th><th>Evidence</th></tr></thead>
+            <tbody id="observation-rows"></tbody></table>
+        </div>
+      </section>
+      <h3>Findings</h3>
+      <p id="findings-summary"></p>
+      <div id="findings"></div>
+      <h3>Check results</h3>
+      <p id="check-summary"></p>
+      <p>Skipped checks lacked the required input or an applicable response. Each row gives the reason.</p>
+      <label for="check-filter">Filter checks</label>
+      <select id="check-filter">
+        <option value="all">All results</option>
+        <option value="finding">Findings</option>
+        <option value="observed">Observed</option>
+        <option value="clear">No indicator</option>
+        <option value="skipped">Skipped</option>
+      </select>
+      <div class="table-wrap">
+        <table aria-label="Security checks"><thead><tr><th>Check</th><th>Result</th><th>Evidence</th></tr></thead>
+          <tbody id="checks"></tbody></table>
+      </div>
+      <h3>Endpoint inventory</h3>
+      <p id="inventory-summary"></p>
+      <div id="endpoint-search" hidden>
+        <label for="endpoint-filter">Filter paths</label>
+        <input id="endpoint-filter" type="search" placeholder="/api/">
+      </div>
+      <ul id="endpoints"></ul>
+      <h3>Forms</h3>
+      <p id="form-summary"></p>
+      <div class="table-wrap">
+        <table aria-label="Observed forms"><thead><tr><th>Method</th><th>Action</th><th>Fields</th><th>Attributes</th></tr></thead>
+          <tbody id="forms"></tbody></table>
+      </div>
+      <h3>Response and request history</h3>
+      <p id="response"></p>
+      <details id="response-headers" hidden><summary>Response header names</summary><p id="headers"></p></details>
+      <ol id="requests"></ol>
+      <div id="capture-report" hidden>
+        <h3>Captured responses</h3>
+        <p id="capture-summary"></p>
+        <div id="captured-responses"></div>
+      </div>
+      <div id="api-contract" hidden>
+        <h3>Declared API operations</h3>
+        <p id="operation-summary"></p>
+        <div class="table-wrap">
+          <table aria-label="Declared API operations"><thead><tr><th>Method</th><th>Path</th><th>Authentication declaration</th><th>Undefined schemes</th></tr></thead>
+            <tbody id="api-operations"></tbody></table>
+        </div>
+      </div>
+    </section>
+    <details id="saved-reports" hidden>
+      <summary id="saved-reports-title">Saved reports</summary>
+      <div class="table-wrap saved-table">
+        <table aria-label="Saved reports"><thead><tr><th>Target</th><th>Mode</th><th>Result</th><th>Findings</th><th>Finished</th><th>Report</th></tr></thead>
+          <tbody id="history-rows"></tbody></table>
+      </div>
+    </details>
+    <details>
+      <summary>Coverage and scope</summary>
+      <p>Live mode audits one URL and up to three in-scope redirects. HAR mode reviews up to 30 captured responses. OpenAPI mode reviews the uploaded contract and its declared operations. Findings describe observed evidence, with source indicators marked tentative.</p>
+    </details>
+  </main>
+</body>
+</html>

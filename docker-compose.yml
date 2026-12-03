@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    user: "${SCANNER_UID:-1000}:${SCANNER_GID:-1000}"
+    ports:
+      - "127.0.0.1:9000:9000"
+    environment:
+      UI_PASSWORD: "${UI_PASSWORD:-}"
+    volumes:
+      - type: bind
+        source: ./data
+        target: /app/data
+        bind:
+          create_host_path: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

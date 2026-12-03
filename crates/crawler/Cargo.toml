@@ -1,0 +1,13 @@
+[package]
+name = "scanner-crawler"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+regex = "1"
+scraper = "0.29"
+serde.workspace = true
+url.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "scanner-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "websec-scanner"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+scanner-core.workspace = true
+scanner-report.workspace = true
+scanner-web.workspace = true
+serde_json = "1"
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "signal"] }
+
+[lints]
+workspace = true

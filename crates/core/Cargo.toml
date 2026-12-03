@@ -1,0 +1,23 @@
+[package]
+name = "scanner-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+async-stream = "0.3"
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+percent-encoding = "2"
+reqwest = { version = "0.12", default-features = false, features = ["gzip", "rustls-tls-webpki-roots"] }
+scanner-checks.workspace = true
+scanner-crawler.workspace = true
+serde.workspace = true
+serde_json = "1"
+tokio = { workspace = true, features = ["fs", "io-util", "macros", "net", "sync", "time"] }
+tokio-util = "0.7"
+tokio-stream.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[lints]
+workspace = true
